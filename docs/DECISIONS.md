@@ -12,10 +12,10 @@
 - **Decisión**: Mantener el modo stateless por defecto para garantizar compatibilidad directa con entornos serverless como Vercel, encapsulado en `src/createApp.js` y `src/mcp/createServer.js`.
 - **Consecuencias**: No depende de estado en memoria entre invocaciones HTTP; facilita pruebas de integración por HTTP sin sesiones acopladas.
 
-## ADR-003: Separar aplicación Express (`src/createApp.js`) del arranque (`src/server.js`) y entrypoint Vercel (`api/index.js`)
+## ADR-003: Separar aplicación Express (`src/createApp.js`) del arranque (`src/server.js`) y entrypoint Vercel (`server.js`)
 - **Estado**: Aceptada
-- **Contexto**: `server.js` ejecutaba `app.listen()` al nivel superior, bloqueando despliegues serverless e impidiendo pruebas HTTP sin abrir puertos fijos. Además, nombrar la factoría como `src/app.js` provocaba colisiones con la autodetección zero-config de Express en Vercel (que espera `export default app` en `src/app.js`).
-- **Decisión**: Exponer `createApp()` en `src/createApp.js`, arrancar el servidor HTTP en `src/server.js`, proporcionar `api/index.js` + `vercel.json` para el enrutado serverless explícito en Vercel, y mantener `server.js` en la raíz por compatibilidad.
+- **Contexto**: `server.js` ejecutaba `app.listen()` al nivel superior, bloqueando despliegues serverless. Además, el detector zero-config de Express en Vercel requiere que el entrypoint (`server.js`) importe `express` directamente y exporte `default app`, y colisionaba cuando existía `src/app.js` sin exportación por defecto.
+- **Decisión**: Exponer `createApp()` en `src/createApp.js` (evitando el nombre reservado `src/app.js`), arrancar el servidor local en `src/server.js`, y hacer que `server.js` importe `express`, configure la app mediante `createApp({ app, config })` y haga `export default app` sin llamar a `listen()` cuando corre bajo serverless (`VERCEL`).
 - **Consecuencias**: Compatibilidad total con `node server.js`, `npm start`, tests automatizados e importación serverless.
 
 ## ADR-004: Separación de extracción sintáctica de identificadores vs resolución remota

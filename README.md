@@ -20,9 +20,7 @@ Advanced **Model Context Protocol (MCP)** server in Node.js (ESM) + Express for 
 
 ```text
 youtube-intelligence-mcp/
-├── api/index.js                 # Vercel serverless entrypoint (exports Express app)
-├── vercel.json                  # Catch-all rewrite to /api/index.js for Vercel
-├── server.js                    # Root compatibility entrypoint
+├── server.js                    # Root & Vercel zero-config Express entrypoint (imports express, exports default app)
 ├── src/
 │   ├── server.js                # Standalone HTTP server startup
 │   ├── createApp.js             # Express app wiring (stateless Streamable HTTP MCP)

@@ -15,6 +15,7 @@ import { createLogger } from "./utils/logger.js";
  * Suitable for both standalone servers and serverless platforms such as Vercel.
  *
  * @param {{
+ *   app?: import("express").Express,
  *   config?: ReturnType<typeof loadConfig>,
  *   youtubeService?: ReturnType<typeof createYouTubeService>,
  *   logger?: ReturnType<typeof createLogger>,
@@ -60,7 +61,7 @@ export function createApp(options = {}) {
     maxConcurrent: config.rateLimit.maxConcurrent
   });
 
-  const app = express();
+  const app = options.app ?? express();
   app.disable("x-powered-by");
   app.set("trust proxy", 1);
   app.use(express.json({ limit: "1mb" }));
