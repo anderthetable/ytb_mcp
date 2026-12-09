@@ -1,6 +1,11 @@
 import { z } from "zod";
 import { AppError, ERROR_CODES } from "../utils/errors.js";
 
+const emptyToUndefined = val => (typeof val === "string" && val.trim() === "" ? undefined : val);
+
+const optionalCoercedInt = (min, max, defaultValue) =>
+  z.preprocess(emptyToUndefined, z.coerce.number().int().min(min).max(max).default(defaultValue));
+
 const booleanish = z
   .union([z.boolean(), z.string()])
   .transform(val => {
@@ -12,28 +17,31 @@ const booleanish = z
   });
 
 const envSchema = z.object({
-  PORT: z.coerce.number().int().min(1).max(65535).default(3000),
-  NODE_ENV: z.string().trim().min(1).default("development"),
+  PORT: optionalCoercedInt(1, 65535, 3000),
+  NODE_ENV: z.preprocess(emptyToUndefined, z.string().trim().min(1).default("development")),
   YOUTUBE_API_KEY: z.string().trim().optional(),
-  YOUTUBE_TIMEOUT_MS: z.coerce.number().int().min(1000).max(60000).default(10000),
-  YOUTUBE_MAX_RETRIES: z.coerce.number().int().min(0).max(5).default(2),
-  YOUTUBE_RETRY_BASE_DELAY_MS: z.coerce.number().int().min(50).max(5000).default(300),
+  YOUTUBE_TIMEOUT_MS: optionalCoercedInt(1000, 60000, 10000),
+  YOUTUBE_MAX_RETRIES: optionalCoercedInt(0, 5, 2),
+  YOUTUBE_RETRY_BASE_DELAY_MS: optionalCoercedInt(50, 5000, 300),
   MCP_AUTH_TOKEN: z.string().trim().optional(),
-  RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1000).max(3600000).default(60000),
-  RATE_LIMIT_MAX_REQUESTS: z.coerce.number().int().min(1).max(10000).default(60),
-  MAX_CONCURRENT_REQUESTS: z.coerce.number().int().min(1).max(1000).default(10),
-  MAX_RESULTS_PER_CALL: z.coerce.number().int().min(1).max(100).default(50),
-  MAX_PAGES_PER_OPERATION: z.coerce.number().int().min(1).max(20).default(5),
-  MAX_YT_REQUESTS_PER_CALL: z.coerce.number().int().min(1).max(100).default(15),
-  MAX_QUOTA_PER_CALL: z.coerce.number().int().min(1).max(10000).default(500),
-  CACHE_ENABLED: booleanish.default(true),
-  CACHE_MAX_ENTRIES: z.coerce.number().int().min(1).max(50000).default(500),
-  CACHE_TTL_SEARCH_MS: z.coerce.number().int().min(0).max(86400000).default(300000),
-  CACHE_TTL_VIDEO_MS: z.coerce.number().int().min(0).max(86400000).default(600000),
-  CACHE_TTL_CHANNEL_MS: z.coerce.number().int().min(0).max(86400000).default(1800000),
-  CACHE_TTL_PLAYLIST_MS: z.coerce.number().int().min(0).max(86400000).default(900000),
-  CACHE_TTL_COMMENTS_MS: z.coerce.number().int().min(0).max(86400000).default(300000),
-  LOG_LEVEL: z.enum(["debug", "info", "warn", "error", "silent"]).optional(),
+  RATE_LIMIT_WINDOW_MS: optionalCoercedInt(1000, 3600000, 60000),
+  RATE_LIMIT_MAX_REQUESTS: optionalCoercedInt(1, 10000, 60),
+  MAX_CONCURRENT_REQUESTS: optionalCoercedInt(1, 1000, 10),
+  MAX_RESULTS_PER_CALL: optionalCoercedInt(1, 100, 50),
+  MAX_PAGES_PER_OPERATION: optionalCoercedInt(1, 20, 5),
+  MAX_YT_REQUESTS_PER_CALL: optionalCoercedInt(1, 100, 15),
+  MAX_QUOTA_PER_CALL: optionalCoercedInt(1, 10000, 500),
+  CACHE_ENABLED: z.preprocess(emptyToUndefined, booleanish.default(true)),
+  CACHE_MAX_ENTRIES: optionalCoercedInt(1, 50000, 500),
+  CACHE_TTL_SEARCH_MS: optionalCoercedInt(0, 86400000, 300000),
+  CACHE_TTL_VIDEO_MS: optionalCoercedInt(0, 86400000, 600000),
+  CACHE_TTL_CHANNEL_MS: optionalCoercedInt(0, 86400000, 1800000),
+  CACHE_TTL_PLAYLIST_MS: optionalCoercedInt(0, 86400000, 900000),
+  CACHE_TTL_COMMENTS_MS: optionalCoercedInt(0, 86400000, 300000),
+  LOG_LEVEL: z.preprocess(
+    emptyToUndefined,
+    z.enum(["debug", "info", "warn", "error", "silent"]).optional()
+  ),
   VERCEL: z.string().optional()
 });
 

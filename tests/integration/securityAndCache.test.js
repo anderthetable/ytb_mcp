@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
-import { createApp } from "../../src/app.js";
+import { createApp } from "../../src/createApp.js";
 import { loadConfig } from "../../src/config/env.js";
 import { createMemoryCache } from "../../src/services/cache.js";
 import { createQuotaTracker } from "../../src/services/quota.js";

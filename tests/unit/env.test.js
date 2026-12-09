@@ -23,6 +23,14 @@ test("loadConfig allows missing API key when explicitly permitted and rejects in
   assert.equal(testConfig.port, 8080);
   assert.equal(testConfig.isServerless, true);
 
+  const emptyVarsConfig = loadConfig(
+    { PORT: "", YOUTUBE_TIMEOUT_MS: "", CACHE_ENABLED: "" },
+    { allowMissingApiKey: true }
+  );
+  assert.equal(emptyVarsConfig.port, 3000);
+  assert.equal(emptyVarsConfig.youtubeTimeoutMs, 10000);
+  assert.equal(emptyVarsConfig.cache.enabled, true);
+
   assert.throws(
     () => loadConfig({ YOUTUBE_API_KEY: "k", PORT: "99999" }),
     err => err instanceof AppError && err.code === ERROR_CODES.INTERNAL_ERROR

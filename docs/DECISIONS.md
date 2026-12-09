@@ -9,13 +9,13 @@
 ## ADR-002: Transporte MCP Streamable HTTP stateless como modo base
 - **Estado**: Aceptada
 - **Contexto**: `StreamableHTTPServerTransport({ sessionIdGenerator: undefined })` crea una instancia ligera de `McpServer` y transporte por petición POST `/mcp`.
-- **Decisión**: Mantener el modo stateless por defecto para garantizar compatibilidad directa con entornos serverless como Vercel, encapsulado en `src/app.js` y `src/mcp/createServer.js`.
+- **Decisión**: Mantener el modo stateless por defecto para garantizar compatibilidad directa con entornos serverless como Vercel, encapsulado en `src/createApp.js` y `src/mcp/createServer.js`.
 - **Consecuencias**: No depende de estado en memoria entre invocaciones HTTP; facilita pruebas de integración por HTTP sin sesiones acopladas.
 
-## ADR-003: Separar aplicación Express (`src/app.js`) del arranque (`src/server.js`) y conservar `server.js` raíz
+## ADR-003: Separar aplicación Express (`src/createApp.js`) del arranque (`src/server.js`) y entrypoint Vercel (`api/index.js`)
 - **Estado**: Aceptada
-- **Contexto**: `server.js` ejecutaba `app.listen()` al nivel superior, bloqueando despliegues serverless e impidiendo pruebas HTTP sin abrir puertos fijos. Además `package.json` apunta a `server.js` en `"start"`.
-- **Decisión**: Mover la lógica modular a `src/`, exponer `createApp()` en `src/app.js`, arrancar el servidor HTTP en `src/server.js` y mantener `server.js` en la raíz como punto de entrada compatible con `npm start` y con entornos que importen la app (`export default app` sin arrancar `listen` cuando corre bajo serverless como Vercel).
+- **Contexto**: `server.js` ejecutaba `app.listen()` al nivel superior, bloqueando despliegues serverless e impidiendo pruebas HTTP sin abrir puertos fijos. Además, nombrar la factoría como `src/app.js` provocaba colisiones con la autodetección zero-config de Express en Vercel (que espera `export default app` en `src/app.js`).
+- **Decisión**: Exponer `createApp()` en `src/createApp.js`, arrancar el servidor HTTP en `src/server.js`, proporcionar `api/index.js` + `vercel.json` para el enrutado serverless explícito en Vercel, y mantener `server.js` en la raíz por compatibilidad.
 - **Consecuencias**: Compatibilidad total con `node server.js`, `npm start`, tests automatizados e importación serverless.
 
 ## ADR-004: Separación de extracción sintáctica de identificadores vs resolución remota

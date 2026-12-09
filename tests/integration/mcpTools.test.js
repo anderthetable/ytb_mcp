@@ -5,7 +5,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/streamableHttp.js";
 import { createMcpServer } from "../../src/mcp/createServer.js";
 import { createYouTubeService } from "../../src/services/youtube.js";
-import { createApp } from "../../src/app.js";
+import { createApp } from "../../src/createApp.js";
 import { loadConfig } from "../../src/config/env.js";
 import { createMockYouTubeClient } from "../fixtures/youtubeMocks.js";
 

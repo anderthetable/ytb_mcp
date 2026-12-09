@@ -1,7 +1,7 @@
 import "dotenv/config";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { createApp } from "./src/app.js";
+import { createApp } from "./src/createApp.js";
 import { loadConfig } from "./src/config/env.js";
 
 const config = loadConfig(process.env, {

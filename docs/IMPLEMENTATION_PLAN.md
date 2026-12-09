@@ -21,7 +21,7 @@ Estados de tarea permitidos: `Pendiente` | `En progreso` | `Completada` | `Bloqu
 | --- | --- | --- | --- |
 | 1.1 | Centralizar configuración y validación de entorno (`src/config/env.js`, `.env.example`) | Completada | Soporta configuración inyectable para tests y validación estricta de `YOUTUBE_API_KEY`. |
 | 1.2 | Crear sistema de respuestas MCP (`src/mcp/responses.js`) y factoría de servidor (`src/mcp/createServer.js`) | Completada | Incluye `isError` consistente y respuestas JSON compatibles. |
-| 1.3 | Separar aplicación Express (`src/app.js`) del arranque HTTP (`src/server.js`) y compatibilidad serverless | Completada | `src/app.js` exporta `createApp` / `app`; `src/server.js` arranca servidor; `server.js` raíz actúa como entrypoint compatible con `npm start` y serverless. |
+| 1.3 | Separar aplicación Express (`src/createApp.js`) del arranque HTTP (`src/server.js`) y compatibilidad serverless (`api/index.js`, `vercel.json`) | Completada | `src/createApp.js` exporta `createApp`; `src/server.js` arranca servidor local; `api/index.js` + `vercel.json` enrutan Vercel sin ambigüedad de autodetección. |
 | 1.4 | Centralizar cliente y peticiones a YouTube (`src/services/youtube.js`) | Completada | Encapsula `search.list`, `videos.list`, `channels.list`, `playlistItems.list`, con soporte de inyección para mocks. |
 | 1.5 | Implementar normalizadores reutilizables (`src/normalizers/common.js`, `src/normalizers/video.js`, `src/normalizers/channel.js`) | Completada | Elimina la triple duplicación de normalización de vídeos. |
 | 1.6 | Modularizar herramientas existentes en `src/tools/` (`index.js`, `videos/`, `channels/`) | Completada | Conserva nombres y parámetros exactos de las 4 herramientas existentes. |
